@@ -1,106 +1,100 @@
-Automated tests for RepMove's app
+# Automated tests for RepMove's app
 
 ## 📂 Project Structure
 
-scripts/ # reusable utilities (e.g. data generation, API helpers)
-tests/ #automation tests 
-    auth/
-        test_sign_in.py # login test cases
-    config.py       # loads .env and selects BASE_URL
-    conftest.py # pytest fixtures (browser, context, page)
-pages/ Page Objects for tests
-    login_page.py # Page Object for Login page
-.gitignore    
-.env            # environment variables (DEV / STAGING / PROD)
-requirements.txt # project dependencies
-README.md # project documentation
+- scripts/ — reusable utilities (e.g. data generation)
+- tests/ — automation tests
+  - auth/
+    - test_sign_up.py — sign up flow
+    - test_sigh_in.py — sign in flow
+  - config.py — loads .env and selects BASE_URL
+  - conftest.py — pytest fixtures (browser, context, page)
+- pages/ — Page Objects for tests
+  - sign_up_page.py — Page Object for Sign Up page
+  - sigh_in_page.py — Page Object for Sign In page
+- .env — environment variables (DEV / STAGING / PROD)
+- requirements.txt — project dependencies
+- README.md — project documentation
 
-## 🛠 Setup Instructions
+## ✅ Requirements
 
-1. Clone the repository:
+- Python 3.11+ (tested with 3.12)
+- PowerShell (Windows) or Bash (macOS/Linux)
 
-   ```bash
-   git clone https://github.com/gu17ya/RepMove-test-task.git
-   cd <repo-folder>
+## 🛠 Quickstart (Windows PowerShell)
 
+Run the following from the repo root (`RepMove-test-task`):
 
-2. Create a virtual environment:
+```powershell
+# 1) Create and activate virtual environment
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
 
-    python -m venv venv
-    source venv/bin/activate   # Linux/Mac
-    venv\Scripts\activate      # Windows
+# 2) Install Python dependencies
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+# python-dotenv is included in requirements.txt
 
-3. Install dependencies:
-    pip install -r requirements.txt
-    playwright install
+# 3) Install Playwright browsers
+.\.venv\Scripts\python.exe -m playwright install
 
+# 4) (Optional) Create .env and set base URLs
+# Example values — adjust if needed
+# BASE_URL_DEV=https://dev-repmove-enterprise.web.app
+# BASE_URL_STAGING=https://staging-repmove-enterprise.web.app
+# BASE_URL_PROD=https://app.repmove.com
 
-4. Configure environment:
-Edit .env and set base URLs:
+# 5) Run tests (headless)
+.\.venv\Scripts\python.exe -m pytest -vv
+```
 
-# Development
-BASE_URL_DEV=http://dev-repmove-enterprise.web.app/
+## ▶ Run in UI (headed) mode in Google Chrome
 
-# Staging
-BASE_URL_STAGING=http://staging-repmove-enterprise.web.app/
+```powershell
+# Ensure Chrome browser support is installed
+.\.venv\Scripts\python.exe -m playwright install chrome
 
-# Production
-BASE_URL_PROD=https://app.repmove.com/
+# Run tests with visible browser window (Chrome via Chromium channel)
+.\.venv\Scripts\python.exe -m pytest -vv --headed --browser chromium --browser-channel=chrome
+```
 
-By default, tests run against DEV.
-To override, set environment variable before running tests:
+### Interactive debugging (with Playwright Inspector / DevTools)
 
+```powershell
+$env:PWDEBUG=1; .\.venv\Scripts\python.exe -m pytest -vv --browser chromium --browser-channel=chrome
+```
 
-## ▶ Running Tests 
+## 💡 Useful run examples
 
-# Run all tests:
+```powershell
+# Run a specific file
+.\.venv\Scripts\python.exe -m pytest tests\auth\test_sign_up.py -vv
 
-pytest
+# Filter by keyword
+.\.venv\Scripts\python.exe -m pytest -k sign -vv
+```
 
-# Run only one test, for examle login test:
+## 🔧 macOS / Linux (Bash) quickstart
 
-pytest tests/auth/test_sign_in.py
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+# python-dotenv is included in requirements.txt
+python -m playwright install
+python -m pytest -vv
 
-# Run tests by keyword (e.g. all with "login" in the name):
+# UI mode in Chrome
+python -m playwright install chrome
+python -m pytest -vv --headed --browser chromium --browser-channel=chrome
 
-pytest -k login
+# Debug
+PWDEBUG=1 python -m pytest -vv --browser chromium --browser-channel=chrome
+```
 
-# Run tests with more detailed output:
+## 🔍 Notes
 
-pytest -v
-
-# Run tests in non-headless mode (see browser window):
-
-pytest --headed
-
-
-📌 Page Object Example
-'''
-class LoginPage:
-    def __init__(self, page):
-        self.page = page
-        self.email_input = "input[name='email']"
-        self.password_input = "input[name='password']"
-        self.login_button = "button:has-text('Sign In')"
-        self.error_message = ".error-message"
-
-     def goto(self):
-        from config import BASE_URL
-        self.page.goto(BASE_URL)
-
-    def login(self, email, password):
-        self.page.fill(self.email_input, email)
-        self.page.fill(self.password_input, password)
-        self.page.click(self.login_button)
-
-    def get_error_message(self):
-        return self.page.text_content(self.error_message)
-'''
-
-🔍 Notes
-
-'''
-Page Object Model (POM) is used for better maintainability.
-Shared fixtures (page, browser) are located in conftest.py.
-Base URL is now managed via .env and config.py.
-'''
+- Project uses Page Object Model (POM) for maintainability (`pages/`).
+- Shared fixtures (`page`, `browser`) live in `tests/conftest.py`.
+- Base URL is managed via `.env` read by `tests/config.py` (requires `python-dotenv`).
+- If Playwright times out on selectors, consider running headed/with `PWDEBUG=1` to verify selectors and page load states.
